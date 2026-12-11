@@ -65,7 +65,7 @@ public class DownloadNotificationService extends Service
   @Override
   /**
   * 服务被启动。也可能是重新启动。
-  *\/
+  */
   public int onStartCommand(Intent intent, int flags, int startId) 
   {
     Log.d(TAG,"onStartCommand,180"); //Debug.
@@ -146,7 +146,7 @@ public class DownloadNotificationService extends Service
   /**
   * Main initialization of the input method component.  Be sure to call
   * to super class.
-  *\/
+  */
   @Override
   public void onCreate()
   {
