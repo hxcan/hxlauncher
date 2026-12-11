@@ -3035,7 +3035,25 @@ public class LauncherActivity extends Activity implements ShutDownAt2100LogicInt
       
       serviceIntent.putExtra("applicationName", applicationName);
 
-      startService(serviceIntent); //启动服务。
+      // Android 12+ (API 31 起) 限制后台启动前台服务。DownloadNotificationService 内部会调用
+      // startForeground()，若用普通 startService() 启动，系统会以 mAllowStartForeground=false 拒绝，
+      // 抛出的 ForegroundServiceStartNotAllowedException 若不捕获会导致进程崩溃。
+      // 这里改用前台服务方式启动，并参照 startFriendShutDownAt2100Service() 的既有范式做兜底。
+      try
+      {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) //前台服务
+        {
+          startForegroundService(serviceIntent); //启动前台服务。
+        } //if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) //前台服务
+        else //没有前台服务
+        {
+          startService(serviceIntent); //启动服务。
+        } //else //没有前台服务
+      } //try //启动服务
+      catch (Exception e) //不允许启动服务。
+      {
+        Log.w(TAG, "startTimeCheckService failed: " + e.getMessage()); //报告错误。
+      } //catch (Exception e) //不允许启动服务。
     } //private void startTimeCheckService()
 
   /**

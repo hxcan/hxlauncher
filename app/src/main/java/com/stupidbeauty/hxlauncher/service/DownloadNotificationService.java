@@ -82,7 +82,24 @@ public class DownloadNotificationService extends Service
 
     showNotification(contentText);
 
-    startForeground(NOTIFICATION, continiusNotification); //显示在前台
+    try
+    {
+      startForeground(NOTIFICATION, continiusNotification); //显示在前台
+    }
+    catch (android.app.ForegroundServiceStartNotAllowedException e)
+    {
+      // Android 12+ (API 31 起) 限制后台启动前台服务。若本服务是用普通 startService()
+      // 启动的，系统会以 mAllowStartForeground=false 拒绝 startForeground()，
+      // 抛出的异常若不捕获会在 main 线程逃逸，导致整个进程崩溃。
+      // 这里降级处理：showNotification() 已经通过 NotificationManager.notify() 发出普通通知，
+      // 下载进度提示依然可见，只是不再作为前台服务运行。
+      Log.w(TAG,"startForeground 被系统拒绝，降级为普通通知。" + e.getMessage());
+    }
+    catch (Exception e)
+    {
+      // 其他异常同样不能让它逃逸，避免服务崩溃拖垮整个应用。
+      Log.w(TAG,"startForeground 失败，降级为普通通知。" + e.getMessage());
+    }
 		
     return START_STICKY; //被杀死时，自动重启。
   } //public int onStartCommand(Intent intent, int flags, int startId)
